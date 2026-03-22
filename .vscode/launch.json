@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "sam_debug_auth",
+      "type": "debugpy",
+      "request": "attach",
+      "listen": { "host": "localhost", "port": 6000 },
+      "pathMappings": [{ "localRoot": "${workspaceFolder}/lambda/auth", "remoteRoot": "/var/task" }]
+    },
+    {
+      "name": "sam_debug_proxy",
+      "type": "debugpy",
+      "request": "attach",
+      "listen": { "host": "localhost", "port": 6001 },
+      "pathMappings": [{ "localRoot": "${workspaceFolder}/lambda/proxy", "remoteRoot": "/var/task" }]
+    }
+  ]
+}

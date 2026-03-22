@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SAM local debug workaround sample (https://github.com/aws/aws-sam-cli/issues/6546)
+
+Parameters:
+  Timeout:
+    Type: Number
+    Default: 10
+    Description: Lambda timeout in seconds (override to 900 for debugging)
+
+Globals:
+  Function:
+    Runtime: python3.14
+    Timeout: !Ref Timeout
+    Environment:
+      Variables:
+        # Must be declared here (even as NoValue) so --env-vars JSON can override it per-function.
+        # Without a template declaration, SAM silently ignores env JSON values for this variable.
+        # See https://github.com/aws/aws-sam-cli/issues/381
+        DEBUG_PORT: !Ref AWS::NoValue
+
+Resources:
+  AuthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: auth.lambda_handler
+      CodeUri: ./lambda/auth
+      Description: Authentication Lambda — validates x-api-key and returns an IAM policy.
+                   Used as a Lambda TOKEN Authorizer by GatewayApi.
+      Environment:
+        Variables:
+          ENV: local
+
+  ProxyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: proxy.lambda_handler
+      CodeUri: ./lambda/proxy
+      Description: Proxy Lambda — single public entry point. Receives the bearer token
+                   from the authorizer context and forwards the request upstream.
+      Environment:
+        Variables:
+          ENV: local
+          TARGET_URL: https://httpbin.org
+      Events:
+        ApiProxy:
+          Type: Api
+          Properties:
+            Path: /{proxy+}
+            Method: any
+            RestApiId: !Ref GatewayApi
+
+  GatewayApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: Prod
+      Auth:
+        AddDefaultAuthorizerToCorsPreflight: false
+        ApiKeyRequired: true
+        DefaultAuthorizer: GatewayAuthorizer
+        Authorizers:
+          GatewayAuthorizer:
+            FunctionArn: !GetAtt AuthFunction.Arn
+            Identity:
+              # API KEY Usage is not counted if we use any different header and ApiKeyRequired=false
+              Header: x-api-key
+              ReauthorizeEvery: 60

@@ -1,0 +1,6 @@
+# Ignore everything in .idea ...
+*
+# ... except the shared run configurations for debugging
+!.gitignore
+!/runConfigurations/
+!/runConfigurations/*.xml

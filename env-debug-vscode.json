@@ -1,0 +1,11 @@
+{
+  "AuthFunction": {
+    "ENV": "local",
+    "DEBUG_PORT": "6000"
+  },
+  "ProxyFunction": {
+    "ENV": "local",
+    "DEBUG_PORT": "6001",
+    "TARGET_URL": "https://httpbin.org"
+  }
+}
