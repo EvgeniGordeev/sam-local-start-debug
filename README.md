@@ -28,8 +28,7 @@ SAM provides a `--debug-port` flag intended for attaching a debugger to a Lambda
 │   └── proxy/proxy.py        # Proxy Lambda (stub)
 ├── debugger_pycharm.py       # Injected at debug time — connects to PyCharm debug server
 ├── debugger_vscode.py        # Injected at debug time — connects to VSCode listener
-├── env-debug-pycharm.json    # SAM env vars for PyCharm debug session
-├── env-debug-vscode.json     # SAM env vars for VSCode debug session
+├── env-debug.json             # SAM env vars for debug sessions
 ├── template.yaml             # SAM template
 ├── Pipfile                   # Python dependencies
 └── Makefile                  # Dev commands

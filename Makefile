@@ -34,7 +34,7 @@ sam-debug-pycharm: sam-build init-debug
 		>> .aws-sam/build/AuthFunction/auth.py
 	@printf '\nif __import__("os").getenv("DEBUG_PORT"):\n    import debugger_pycharm\n' \
 		>> .aws-sam/build/ProxyFunction/proxy.py
-	sam local start-api --warm-containers eager --env-vars env-debug-pycharm.json --parameter-overrides Timeout=900
+	sam local start-api --warm-containers eager --env-vars env-debug.json --parameter-overrides Timeout=900
 
 # Before: start both VSCode listen configs (sam_debug_auth on 6000, sam_debug_proxy on 6001), then run this target
 sam-debug-vscode: sam-build init-debug
@@ -42,7 +42,7 @@ sam-debug-vscode: sam-build init-debug
 		>> .aws-sam/build/AuthFunction/auth.py
 	@printf '\nif __import__("os").getenv("DEBUG_PORT"):\n    import debugger_vscode\n' \
 		>> .aws-sam/build/ProxyFunction/proxy.py
-	sam local start-api --warm-containers eager --env-vars env-debug-vscode.json --parameter-overrides Timeout=900
+	sam local start-api --warm-containers eager --env-vars env-debug.json --parameter-overrides Timeout=900
 
 DEBUG_DIR := .aws-sam/debug
 DEBUG_REQS_FILE := $(DEBUG_DIR)/.debug_requirements.txt
