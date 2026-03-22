@@ -2,7 +2,7 @@
 
 Workaround for [aws-sam-cli#6546](https://github.com/aws/aws-sam-cli/issues/6546) — breakpoints not hitting in Python Lambdas when using `sam local start-api`.
 
-This repo contains a minimal two-Lambda SAM project (`auth` + `proxy`) with full debug support for both PyCharm and VSCode/Cursor.
+This repo contains a minimal two-Lambda SAM project (`auth` + `proxy`) with full debug support for both PyCharm and VSCode/Cursor. Instead of the IDE connecting **in** to the container (which requires SAM to publish the port — broken), we flip the direction: the Lambda connects **out** to the IDE debug server via `host.docker.internal`.
 
 ## Why not `sam local start-api --debug-port`?
 
@@ -15,9 +15,6 @@ SAM provides a `--debug-port` flag intended for attaching a debugger to a Lambda
 | PyCharm support                   | ✗ "Attach to DAP" does not work with Python remote debug           | ✓ Uses native `pydevd_pycharm` protocol         |
 | VSCode support                    | ✗ Port not published to host on macOS                              | ✓ Container connects out — no publishing needed |
 | Docker port publishing required   | ✓ Required (and broken on macOS)                                   | ✗ Not needed                                    |
-
-**Key insight:** instead of the IDE connecting **in** to the container (which requires SAM to publish the port — broken), we flip the direction: the Lambda container connects **out** to the IDE debug server via
-`host.docker.internal`. The IDE listens, the Lambda dials in. This is the same model PyCharm has always used for remote debugging and it works reliably.
 
 ## Project structure
 
@@ -69,10 +66,6 @@ curl -X POST http://127.0.0.1:3000/post -H 'x-api-key: valid-john' -d '{"hello":
 ```
 
 ## Debugging
-
-> **Why this workaround?**
-> `sam local start-api` does not correctly forward debug ports to Lambda containers in Python runtimes ([#6546](https://github.com/aws/aws-sam-cli/issues/6546)).
-> The fix is to flip the connection direction: the Lambda container connects **out** to the IDE debug server via `host.docker.internal` instead of the IDE connecting in. This works without any port publishing.
 
 ### PyCharm
 
